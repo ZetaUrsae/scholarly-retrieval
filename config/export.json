@@ -1,0 +1,15 @@
+{
+  "url": "https://webofscience.clarivate.cn/wos/woscc/summary/REPLACE_WITH_YOUR_RESULT_URL/relevance/1",
+  "file_format": "plain-text",
+  "record_content": "full-record",
+  "output_dir": "downloads/full-record-fresh",
+  "profile_dir": null,
+  "headless": false,
+  "delay_seconds": 5,
+  "fallback_min_chunk_size": 1,
+  "download_timeout_seconds": 300,
+  "max_consecutive_failures": 3,
+  "fail_on_unresolved": false,
+  "log_file": null,
+  "selectors": null
+}

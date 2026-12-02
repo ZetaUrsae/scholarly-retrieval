@@ -1,0 +1,12 @@
+{
+  "export_menu": "#export-trigger-btn",
+  "plain_text_format": "#exportToFieldTaggedButton",
+  "range_option": "#radio3-input || input[name='outputMethodType'][value='fromRange']",
+  "range_start_input": "input[name='markFrom']",
+  "range_end_input": "input[name='markTo']",
+  "total_records_label": "label",
+  "record_content_dropdown": "button.dropdown[role='combobox'] || button[role='combobox']",
+  "record_content_option": "[role='option'][data-ta='{label}']",
+  "custom_content_option": "#option-customFieldSelection",
+  "export_submit": "#exportButton"
+}

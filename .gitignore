@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.wos-profile/
+downloads/
+*.log
+WosExport-*.zip
+.workbuddy/
+config/export.local.json
