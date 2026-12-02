@@ -2,49 +2,35 @@
 
 > Extensible tooling for scholarly data retrieval. Supports chunked downloads, resumable manifests, record validation, and safe retries across configured sources. Respects source access policies; no credentials stored.
 
-本仓库提供一套可扩展的检索结果获取与导出框架。当前实现面向一个学术检索平台的结果页，按记录范围分批下载 Plain Text 文件，校验通过后写入清单，并支持中断后继续补齐。架构预留来源适配层，后续可接入其他学术数据源。
+它帮你把学术检索平台的结果页按批次下载下来，自动核对每批记录数；中途停下来后，可以从已完成的位置继续，不必重复下载。当前实现面向一个学术检索平台，架构上预留了来源适配层，后续可扩展到其他来源。
 
-> 仅用于你有权访问的数据，尊重来源访问规则。不会保存账号密码，不会绕过登录、验证码或访问限制。
+## 适合谁用
 
-## 快速开始
+- 需要批量保存检索结果的研究人员和图书馆员
+- 结果数量较大、单次下载不稳定的场景
+- 希望中断后只补齐缺失部分，而不是从头再来的人
 
-### 安装
+## 它能做什么
 
-```powershell
-python -m pip install -e ".[test]"
-python -m playwright install chromium
-```
+- 按记录范围分批下载，降低单次请求压力
+- 逐批核对记录数，校验通过后才记入清单
+- 失败时缩小范围重试；连续失败会停止，不会无限重试
+- 记录已完成范围，重跑时自动跳过
+- 不保存账号密码，不绕过登录、验证码或访问限制
 
-### 运行
+## 开始使用
 
-1. 在 `config/export.local.json` 写入真实结果页 URL。该文件已 gitignore；仓库中的 `config/export.json` 只是模板。
-2. VS Code 打开 `scripts/run_export.py`，按 F5，选择 `Run export configuration`。
-3. 或在命令行使用 `pyproject.toml` 中 `[project.scripts]` 注册的命令：
+1. 准备 Python 3.11+ 与项目依赖，安装命令见 [工程文档](docs/ENGINEERING.md)。
+2. 在 `config/export.local.json` 填入你的结果页链接；该文件不会入库。
+3. 用 VS Code 打开项目，按 F5 运行；也可使用安装后生成的命令行工具。
 
-```powershell
-<command> --url "https://example.org/search/results/..." --record-content full-record
-```
+建议首次运行先做一次空跑，确认能读取结果总数。具体参数和完整配置见工程文档。
 
-`--dry-run` 只读取结果总数并打印计划，不执行下载。
+## 限制
 
-## 最少需要知道的配置
+- 只用于你有权访问的数据，并需尊重来源的访问规则。
+- 无头模式无法人工登录或处理弹层。
 
-- `url`：当前来源的结果页链接；真实值放在本地覆盖文件中。
-- `output_dir`：导出结果存放目录。
-- `headless`：是否无头运行；无头模式无法人工登录或处理弹层。
+## 更多
 
-完整配置项与内部机制见 [工程文档](docs/ENGINEERING.md)。
-
-## 文档
-
-- [工程文档](docs/ENGINEERING.md)：项目结构、完整配置、校验与重试、选择器维护、开发检查。
-
-## 开发检查
-
-```powershell
-python -m pip install -e ".[test]"
-python -m ruff check .
-python -m pytest -q
-```
-
-推送到 GitHub 后，CI 会在每次 push / pull request 时执行上述两项检查。
+- [工程文档](docs/ENGINEERING.md)：安装命令、完整配置、内部机制、开发与 CI 说明。
