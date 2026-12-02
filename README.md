@@ -2,15 +2,15 @@
 
 > Extensible tooling for scholarly data retrieval. Supports chunked downloads, resumable manifests, record validation, and safe retries across configured sources. Respects source access policies; no credentials stored.
 
-本仓库提供一套可扩展的检索结果获取与导出框架。**当前实现**面向 Web of Science 结果页，按记录范围分批下载 Plain Text 文件，并支持 `Record Content`（如 `full-record`、`full-record-and-cited-references`）。架构预留来源适配层，后续可接入 OpenAlex 等学术数据源。
+本仓库提供一套可扩展的检索结果获取与导出框架。**当前实现**面向一个学术检索平台的结果页，按记录范围分批下载 Plain Text 文件，并支持可配置的 `Record Content` 选项。架构预留来源适配层，后续可接入其他学术数据源。
 
 > 本工具仅用于你有权访问的数据，尊重各来源的访问规则。不会保存账号密码，不会绕过登录、验证码或访问限制。
 
 ## 当前范围与扩展
 
-- 已实现：Web of Science 结果页的分块导出、清单续传、记录数校验、失败熔断与二分重试。
-- 规划中：OpenAlex 等学术数据源。新增来源时增加对应适配器，沿用现有的分块、清单、校验与重试框架。
-- 当前 CLI 命令名仍为 `wos-export`，Python 包名为 `wos_export`；仓库名与具体来源解耦。
+- 已实现：结果页的分块导出、清单续传、记录数校验、失败熔断与二分重试。
+- 规划中：接入其他学术数据源。新增来源时增加对应适配器，沿用现有的分块、清单、校验与重试框架。
+- CLI 命令名、Python 包名沿用历史实现，与仓库名解耦；后续可统一调整。
 
 ## 项目结构
 
@@ -23,14 +23,14 @@ scholarly-retrieval/
 ├─ downloads/                      # 导出结果（已 gitignore）
 ├─ scripts/
 │  └─ run_export.py                # VS Code F5 入口
-├─ src/wos_export/
-│  ├─ cli.py                       # 命令行入口（wos-export）
+├─ src/<python_package>/
+│  ├─ cli.py                       # 命令行入口（由 pyproject.toml 注册）
 │  ├─ errors.py                    # 异常分级
-│  ├─ identity.py                  # 查询指纹计算
 │  ├─ logging_setup.py             # 日志配置
+│  ├─ identity.py                  # 查询指纹计算
 │  ├─ models.py                    # 分块与 manifest 数据模型
 │  ├─ orchestration.py             # 批处理编排、续传与重试策略
-│  ├─ page.py                      # Playwright 页面交互与校验
+│  ├─ page.py                      # 页面交互与校验
 │  ├─ planning.py                  # 分块规划与二分拆分
 │  └─ exporter.py                  # 兼容旧导入的入口
 ├─ tests/
@@ -52,7 +52,7 @@ python -m playwright install chromium
 
 1. 编辑 `config/export.json`；本机真实链接写在 `config/export.local.json`。
 2. 打开 `scripts/run_export.py`。
-3. 按 F5，选择 `Run WOS export configuration`。
+3. 按 F5，选择 `Run export configuration`。
 
 程序会：
 
@@ -63,8 +63,10 @@ python -m playwright install chromium
 
 ### 命令行
 
+安装后使用 `pyproject.toml` 中 `[project.scripts]` 注册的命令：
+
 ```powershell
-wos-export --url "https://example.org/search/results/..." --record-content full-record
+<command> --url "https://example.org/search/results/..." --record-content full-record
 ```
 
 `--dry-run` 会打开结果页并读取总数，只打印计划，不执行下载。常用参数还包括 `--start`、`--chunk-size`、`--output-dir`、`--profile-dir`、`--headless`、`--max-consecutive-failures`、`--log-file`。
@@ -73,13 +75,13 @@ wos-export --url "https://example.org/search/results/..." --record-content full-
 
 - `url`：当前来源的结果页链接。仓库中的值是占位符；本机使用时把真实链接写入 `config/export.local.json`（已 gitignore），F5 入口会自动合并覆盖。命令行用 `--url` 直接指定。
 - `file_format`：当前仅支持 `plain-text`。
-- `record_content`：当前来源支持 `author-title-source`、`author-title-source-abstract`、`full-record`、`full-record-and-cited-references`、`custom-selection`。
+- `record_content`：当前来源支持的选项，例如 `author-title-source`、`author-title-source-abstract`、`full-record`、`full-record-and-cited-references`、`custom-selection`。
 - `output_dir`：导出目录。
 - `profile_dir`：浏览器会话目录；`null` 表示每次使用全新临时会话。
 - `headless`：是否无头运行；无头模式无法人工登录或关闭 Cookie 弹层。
 - `delay_seconds`：每个成功批次后的固定等待秒数。
 - `download_timeout_seconds`：等待来源生成下载文件的超时秒数。
-- `chunk_size`：可选覆盖项（`100`/`500`/`1000`）。不设置时当前来源的 `full-record-and-cited-references` 取 `500`，其余取 `1000`。
+- `chunk_size`：可选覆盖项（`100`/`500`/`1000`）。不设置时按 `record_content` 自动选择默认值。
 - `fallback_min_chunk_size`：失败后二分重试的最小范围，默认 `1`。
 - `max_consecutive_failures`：连续失败多少个分块后停止，默认 `3`，用于避免无效重试。
 - `fail_on_unresolved`：仍有未解决范围时是否以错误退出。
