@@ -4,38 +4,40 @@
 
 ## 当前范围与扩展
 
-- 已实现：结果页的分块导出、清单续传、记录数校验、失败熔断与二分重试。
-- 规划中：接入其他学术数据源。新增来源时增加对应适配器，沿用现有的分块、清单、校验与重试框架。
-- CLI 命令名、Python 包名沿用历史实现，与仓库名解耦；后续可统一调整。
+- 已实现：结果页的分块导出、清单续传、记录数校验、失败熔断与二分重试；Starter API 批量检索；学者潜力 V1/V2 分析；VOSviewer 关键词共现导出。
+- 扩展方式：新增来源时实现 `BaseAdapter` 子类并注册，不改动分析端。
+- 来源特定包保留原命名空间，统一入口集中在 `scholarly_data_observatory` 包。
 
 ## 项目结构
 
 ```text
-scholarly-retrieval/
-├─ config/
-│  ├─ export.json                  # 运行配置模板（F5 入口读取）
+ScholarlyData_Observatory/
+├─ configs/
+│  ├─ export.example.json          # 导出配置模板（占位 URL）
 │  ├─ export.local.json            # 本机私有覆盖（已 gitignore，不入库）
-│  └─ selectors.example.json       # 页面选择器覆盖示例
-├─ downloads/                      # 导出结果（已 gitignore）
+│  ├─ selectors.example.json       # 页面选择器覆盖示例
+│  ├─ wosapi.example.ini           # API 配置模板
+│  ├─ wosapi.local.ini             # 本机 API key（已 gitignore，不入库）
+│  └─ analysis.ini                 # 分析配置与记录数校验参数
+├─ data/
+│  ├─ raw/                         # 原始来源数据（已 gitignore）
+│  ├─ interim/                     # 统一中间表（已 gitignore）
+│  └─ processed/                   # 分析结果（已 gitignore）
 ├─ scripts/
-│  └─ run_export.py                # VS Code F5 入口
-├─ src/<python_package>/
-│  ├─ cli.py                       # 命令行入口（由 pyproject.toml 注册）
-│  ├─ errors.py                    # 异常分级
-│  ├─ identity.py                  # 查询指纹计算
-│  ├─ logging_setup.py             # 日志配置
-│  ├─ models.py                    # 分块与 manifest 数据模型
-│  ├─ orchestration.py             # 批处理编排、续传与重试策略
-│  ├─ page.py                      # 页面交互与校验
-│  ├─ planning.py                  # 分块规划与二分拆分
-│  └─ exporter.py                  # 兼容旧导入的入口
-├─ tests/
-│  ├─ test_planning.py             # 分块、校验与默认策略测试
-│  └─ test_orchestration.py        # 重试、熔断、续传与清单测试
+│  ├─ run_export.py                # 结果页导出入口
+│  ├─ run_batch_download.py        # API 批量检索入口
+│  ├─ run_analysis.py              # 学者潜力分析入口
+│  └─ run_pipeline.py              # 统一入口（ingest / analyze / vosviewer）
+├─ src/
+│  ├─ scholarly_data_observatory/  # schema、适配器注册、CLI、VOSviewer 导出
+│  ├─ wos_export/                  # 结果页导出（来源特定）
+│  ├─ wosapi/                      # Starter API（来源特定）
+│  └─ wos_txt_analysis/            # 学者潜力分析（分析端）
+├─ tests/                          # export / api / analysis 三组测试
 └─ .github/workflows/ci.yml        # ruff + pytest 检查
 ```
 
-模块职责：
+结果页导出模块职责：
 
 - `page.py`：打开结果页、处理弹层、操作导出对话框、读取总数、保存并计数下载文件。
 - `orchestration.py`：按范围规划批次、校验清单、执行重试策略、输出运行日志。
@@ -46,9 +48,9 @@ scholarly-retrieval/
 - `logging_setup.py`：带时间戳的控制台与文件日志。
 - `exporter.py`：兼容旧导入的薄入口。
 
-## 完整配置项（config/export.json）
+## 完整配置项（configs/export.example.json + configs/export.local.json）
 
-- `url`：当前来源的结果页链接。仓库中的值是占位符；本机真实链接写入 `config/export.local.json`，F5 入口会自动合并覆盖。命令行用 `--url` 直接指定。
+- `url`：当前来源的结果页链接。仓库中的值是占位符；本机真实链接写入 `configs/export.local.json`，入口会自动合并覆盖。命令行用 `--url` 直接指定。
 - `file_format`：当前仅支持 `plain-text`。
 - `record_content`：当前来源支持的选项，例如 `author-title-source`、`author-title-source-abstract`、`full-record`、`full-record-and-cited-references`、`custom-selection`。
 - `output_dir`：导出目录。
@@ -85,7 +87,7 @@ scholarly-retrieval/
 
 若当前来源的页面改版导致按钮定位失败：
 
-1. 复制 `config/selectors.example.json` 为新文件。
+1. 复制 `configs/selectors.example.json` 为新文件。
 2. 修改选择器（包括 `record_content_option` 和 `custom_content_option`）。
 3. 在配置中把 `selectors` 指向新文件。
 

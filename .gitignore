@@ -1,3 +1,6 @@
+# Local quarantine (cleanup rule: move files here, never delete or externalize)
+_trash/
+
 # Python
 __pycache__/
 *.py[cod]
