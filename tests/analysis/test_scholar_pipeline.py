@@ -34,6 +34,8 @@ def test_select_and_label_pipeline_core() -> None:
             "scholar_org": ["x", "x", "y"],
             "paper_id": ["p1", "p2", "p3"],
             "collaborator_names": [("c", "d"), ("d",), ("a",)],
+            "collaborator_orgs": [("u", "v"), ("v",), ("x",)],
+            "paper_year": [2015, 2016, 2015],
             "paper_keywords": [("k1", "k2"), ("k2",), ("k3",)],
         }
     )
