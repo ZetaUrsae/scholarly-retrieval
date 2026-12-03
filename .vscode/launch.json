@@ -6,7 +6,7 @@
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/scripts/run_export.py",
-      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "python": "python",
       "console": "integratedTerminal"
     }
   ]

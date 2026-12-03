@@ -1,26 +1,37 @@
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [project]
-name = "wos-export"
+name = "scholarly-data-observatory"
 version = "0.1.0"
-description = "Chunked Web of Science full-record text exporter"
-readme = "README.md"
+description = "Source-agnostic collection, normalization, and analysis of scholarly metadata"
 requires-python = ">=3.11"
-dependencies = ["playwright>=1.49,<2"]
+dependencies = [
+  "playwright==1.63.0",
+  "requests>=2.31.0",
+  "pandas>=2.0.0",
+  "matplotlib>=3.7.0",
+  "wordcloud>=1.9.0",
+  "pillow>=10.0.0",
+]
 
 [project.optional-dependencies]
 test = ["pytest>=8.0", "ruff>=0.6"]
 
 [project.scripts]
 wos-export = "wos_export.cli:main"
+wosapi = "wosapi.cli:main"
+observatory = "scholarly_data_observatory.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/wos_export"]
 
 [tool.ruff]
 line-length = 100
@@ -28,3 +39,12 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Original project code: keep formatting as migrated to preserve reproducibility.
+"src/wos_txt_analysis/scholar_pipeline.py" = ["E501"]
+"tests/analysis/*" = ["E501", "I001"]
+# Scripts insert src/ into sys.path before third-party imports (existing pattern).
+"scripts/run_batch_download.py" = ["E402"]
+"scripts/run_get_document.py" = ["E402"]
+"scripts/run_wordcloud.py" = ["E402"]

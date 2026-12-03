@@ -2,7 +2,7 @@
   "url": "https://webofscience.clarivate.cn/wos/woscc/summary/REPLACE_WITH_YOUR_RESULT_URL/relevance/1",
   "file_format": "plain-text",
   "record_content": "full-record",
-  "output_dir": "downloads/full-record-fresh",
+  "output_dir": "data/raw/export",
   "profile_dir": null,
   "headless": false,
   "delay_seconds": 5,

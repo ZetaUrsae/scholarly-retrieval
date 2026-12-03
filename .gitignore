@@ -1,10 +1,28 @@
+# Python
 __pycache__/
 *.py[cod]
 .venv/
-.pytest_cache/
 .wos-profile/
-downloads/
+.pytest_cache/
+.ruff_cache/
+
+# Local secrets and source-specific configuration (never commit)
+configs/export.local.json
+configs/wosapi.local.ini
+*.local.ini
+*.local.json
+
+# Data and generated outputs
+data/raw/
+data/processed/
+data/interim/
+outputs/
 *.log
-WosExport-*.zip
+*.zip
+
+# IDE / host
+.vscode/
+.idea/
 .workbuddy/
-config/export.local.json
+
+*.egg-info/

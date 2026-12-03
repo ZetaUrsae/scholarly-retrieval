@@ -15,8 +15,8 @@ from wos_export.page import RECORD_CONTENT_OPTIONS, load_selectors
 from wos_export.planning import ALLOWED_CHUNK_SIZES, default_chunk_size
 
 PROJECT_ROOT = Path(__file__).parent.parent
-CONFIG_PATH = PROJECT_ROOT / "config" / "export.json"
-LOCAL_CONFIG_PATH = PROJECT_ROOT / "config" / "export.local.json"
+CONFIG_PATH = PROJECT_ROOT / "configs" / "export.example.json"
+LOCAL_CONFIG_PATH = PROJECT_ROOT / "configs" / "export.local.json"
 
 
 def _read_config_file(path: Path) -> dict[str, object]:
